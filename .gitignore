@@ -2,7 +2,8 @@ venv/
 __pycache__/
 *.py[cod]
 .DS_Store
-src/newsgator/config.py
+# src/newsgator/config.py is a source module (defaults plus env and
+# config.yaml loading) imported across the package: it stays tracked.
 newsgator.log
 .venv
 
