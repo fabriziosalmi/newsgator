@@ -23,6 +23,26 @@ from newsgator.config import (
     FEED_FETCH_DELAY_MIN, FEED_FETCH_DELAY_MAX
 )
 
+
+def article_url(link: str, feed_url: str) -> str:
+    """Return the link an article page may point to, or '' to drop the entry.
+
+    Only http(s) links are kept: the templates escape the URL, but escaping
+    does not stop a javascript: href from a hostile feed. A plain http link
+    on the same host as an https feed is upgraded to https, since that host
+    already serves the feed over TLS (www.fsf.org publishes its https feed
+    with http:// article links).
+    """
+    parts = urlparse((link or "").strip())
+    if parts.scheme not in ("http", "https") or not parts.hostname:
+        return ""
+    feed = urlparse(feed_url or "")
+    if (parts.scheme == "http" and feed.scheme == "https"
+            and parts.hostname == (feed.hostname or "").lower()):
+        parts = parts._replace(scheme="https")
+    return parts.geturl()
+
+
 logger = logging.getLogger(__name__)
 
 class FeedProcessor:
@@ -150,7 +170,7 @@ class FeedProcessor:
                         self.stats['skipped_articles'] += len(feed_data.entries) - entries_processed
                         break
                     
-                    article = self._parse_entry(entry, source_name, category)
+                    article = self._parse_entry(entry, source_name, category, feed_url)
                     if article:
                         articles.append(article)
                         entries_processed += 1
@@ -216,7 +236,8 @@ class FeedProcessor:
             # Restore the original timeout
             socket.setdefaulttimeout(original_timeout)
     
-    def _parse_entry(self, entry: Dict[str, Any], source_name: str, category: str) -> Optional[Dict[str, Any]]:
+    def _parse_entry(self, entry: Dict[str, Any], source_name: str, category: str,
+                     feed_url: str = "") -> Optional[Dict[str, Any]]:
         """
         Parse a single entry from a feed into a structured article dictionary.
         
@@ -233,7 +254,7 @@ class FeedProcessor:
             article = {
                 'title': entry.get('title', ''),
                 'summary': entry.get('summary', ''),
-                'url': entry.get('link', ''),
+                'url': article_url(entry.get('link', ''), feed_url),
                 'source': source_name,
                 'category': category,
                 'published_date': self._parse_date(entry),
