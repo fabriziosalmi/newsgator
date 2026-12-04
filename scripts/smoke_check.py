@@ -85,6 +85,28 @@ def main() -> int:
     print("\n3. import dell'entry point")
     controlla("main.py", lambda: importlib.import_module("newsgator").main)
 
+    print("\n4. link degli articoli (article_url)")
+
+    def link_articoli() -> None:
+        from newsgator.feed_processing.feed_processor import article_url
+
+        feed = "https://www.fsf.org/static/fsforg/rss/news.xml"
+        casi = {
+            "http://www.fsf.org/news/x": "https://www.fsf.org/news/x",
+            "https://www.fsf.org/news/x": "https://www.fsf.org/news/x",
+            "http://example.org/x": "http://example.org/x",
+            "javascript:alert(1)": "",
+            " JavaScript:alert(1)": "",
+            "data:text/html,x": "",
+            "": "",
+        }
+        for link, atteso in casi.items():
+            ottenuto = article_url(link, feed)
+            if ottenuto != atteso:
+                raise AssertionError(f"article_url({link!r}) = {ottenuto!r}, atteso {atteso!r}")
+
+    controlla("solo http(s), https sullo stesso host del feed", link_articoli)
+
     print(f"\n  moduli controllati: {len(moduli)}   errori: {len(errori)}")
     if errori:
         print("\n  RIEPILOGO DEGLI ERRORI:")
