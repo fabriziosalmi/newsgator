@@ -92,6 +92,7 @@ def main() -> int:
 
         feed = "https://www.fsf.org/static/fsforg/rss/news.xml"
         casi = {
+            # slopless-disable-next-line VBC-034 -- fixture: the http input article_url must upgrade
             "http://www.fsf.org/news/x": "https://www.fsf.org/news/x",
             "https://www.fsf.org/news/x": "https://www.fsf.org/news/x",
             "http://example.org/x": "http://example.org/x",
