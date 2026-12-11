@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+type: software
+message: "If you use newsgator in research, benchmarks, or production documentation, please cite it as below."
+title: "newsgator"
+abstract: "Yet another RSS feed aggregator with LLM powers."
+authors:
+  - family-names: "Salmi"
+    given-names: "Fabrizio"
+    alias: "fabriziosalmi"
+repository-code: "https://github.com/fabriziosalmi/newsgator"
+url: "https://github.com/fabriziosalmi/newsgator"
+license: "MIT"
+version: "0.0.2"
+date-released: "2025-06-13"
+keywords:
+  - "aggregator"
+  - "content-rewrite"
+  - "llm"
+  - "news"
+  - "news-aggregator"
+  - "rss"
+  - "python"
+  - "artificial-intelligence"
+  - "developer-tools"
+  - "open-source"
